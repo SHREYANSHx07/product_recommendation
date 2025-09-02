@@ -1,0 +1,322 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI Dashboard - SmartShop{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>
+                <i class="fas fa-chart-line me-2"></i>AI Recommendation Dashboard
+            </h2>
+            <button class="btn btn-primary" onclick="updateRecommendations()">
+                <i class="fas fa-sync-alt me-2"></i>Update Recommendations
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="dashboard-stat">
+            <h3>{{ total_recommendations }}</h3>
+            <p>Total Recommendations</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-stat">
+            <h3>{{ total_behaviors }}</h3>
+            <p>User Behaviors</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-stat">
+            <h3>{{ total_users }}</h3>
+            <p>Active Users</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dashboard-stat">
+            <h3>{{ total_products }}</h3>
+            <p>Products</p>
+        </div>
+    </div>
+</div>
+
+<!-- System Status -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-cogs me-2"></i>System Status
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span>Cython Optimizations:</span>
+                    {% if cython_available %}
+                    <span class="badge bg-success">Available</span>
+                    {% else %}
+                    <span class="badge bg-warning">Not Available</span>
+                    {% endif %}
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span>Recommendation Engine:</span>
+                    <span class="badge bg-success">Active</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span>Database:</span>
+                    <span class="badge bg-success">Connected</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span>API Endpoints:</span>
+                    <span class="badge bg-success">Online</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-user me-2"></i>Your Activity
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span>Products Viewed:</span>
+                    <span class="fw-bold">{{ user_behaviors|length }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span>Recommendations Received:</span>
+                    <span class="fw-bold">{{ user_recommendations|length }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span>Reviews Written:</span>
+                    <span class="fw-bold">{{ user_recommendations|length }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span>Account Status:</span>
+                    <span class="badge bg-success">Active</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-history me-2"></i>Recent Recommendations
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if user_recommendations %}
+                {% for rec in user_recommendations %}
+                <div class="d-flex align-items-center mb-3">
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">{{ rec.product.name }}</h6>
+                        <small class="text-muted">{{ rec.algorithm|title }} • Score: {{ rec.score|floatformat:2 }}</small>
+                    </div>
+                    <span class="badge bg-primary">{{ rec.product.category.name }}</span>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted text-center">No recent recommendations</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-mouse-pointer me-2"></i>Recent Behaviors
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if user_behaviors %}
+                {% for behavior in user_behaviors %}
+                <div class="d-flex align-items-center mb-3">
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">{{ behavior.product.name }}</h6>
+                        <small class="text-muted">{{ behavior.behavior_type|title }} • {{ behavior.timestamp|date:"M d, Y" }}</small>
+                    </div>
+                    <span class="badge bg-info">{{ behavior.behavior_type|title }}</span>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted text-center">No recent behaviors</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- API Testing Section -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-code me-2"></i>API Testing
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Get Recommendations</h6>
+                        <div class="input-group mb-3">
+                            <select class="form-select" id="algorithm-select">
+                                <option value="hybrid">Hybrid</option>
+                                <option value="collaborative_filtering">Collaborative Filtering</option>
+                                <option value="content_based">Content Based</option>
+                            </select>
+                            <button class="btn btn-outline-primary" onclick="testRecommendationsAPI()">
+                                Test API
+                            </button>
+                        </div>
+                        <div id="api-result" class="mt-3"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Record Behavior</h6>
+                        <div class="input-group mb-3">
+                            <input type="number" class="form-control" id="product-id" placeholder="Product ID">
+                            <select class="form-select" id="behavior-type">
+                                <option value="view">View</option>
+                                <option value="like">Like</option>
+                                <option value="dislike">Dislike</option>
+                                <option value="add_to_cart">Add to Cart</option>
+                            </select>
+                            <button class="btn btn-outline-success" onclick="testBehaviorAPI()">
+                                Record
+                            </button>
+                        </div>
+                        <div id="behavior-result" class="mt-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateRecommendations() {
+    const button = event.target;
+    const originalText = button.innerHTML;
+    button.innerHTML = '<span class="loading"></span> Updating...';
+    button.disabled = true;
+    
+    fetch('/recommendations/api/update-recommendations/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Recommendations updated successfully!', 'success');
+        } else {
+            showNotification('Error updating recommendations', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Error updating recommendations', 'error');
+    })
+    .finally(() => {
+        button.innerHTML = originalText;
+        button.disabled = false;
+    });
+}
+
+function testRecommendationsAPI() {
+    const algorithm = document.getElementById('algorithm-select').value;
+    const resultDiv = document.getElementById('api-result');
+    
+    resultDiv.innerHTML = '<div class="loading"></div> Loading...';
+    
+    fetch(`/recommendations/api/recommendations/?algorithm=${algorithm}&n=5`)
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            let html = '<div class="alert alert-success"><h6>API Response:</h6><ul>';
+            data.recommendations.forEach(rec => {
+                html += `<li>${rec.product_name} (Score: ${rec.score.toFixed(2)})</li>`;
+            });
+            html += '</ul></div>';
+            resultDiv.innerHTML = html;
+        } else {
+            resultDiv.innerHTML = '<div class="alert alert-danger">API Error</div>';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        resultDiv.innerHTML = '<div class="alert alert-danger">Network Error</div>';
+    });
+}
+
+function testBehaviorAPI() {
+    const productId = document.getElementById('product-id').value;
+    const behaviorType = document.getElementById('behavior-type').value;
+    const resultDiv = document.getElementById('behavior-result');
+    
+    if (!productId) {
+        resultDiv.innerHTML = '<div class="alert alert-warning">Please enter a product ID</div>';
+        return;
+    }
+    
+    resultDiv.innerHTML = '<div class="loading"></div> Recording...';
+    
+    fetch('/recommendations/api/record-behavior/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken'),
+        },
+        body: JSON.stringify({
+            product_id: parseInt(productId),
+            behavior_type: behaviorType
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            resultDiv.innerHTML = '<div class="alert alert-success">Behavior recorded successfully!</div>';
+        } else {
+            resultDiv.innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        resultDiv.innerHTML = '<div class="alert alert-danger">Network Error</div>';
+    });
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %} 

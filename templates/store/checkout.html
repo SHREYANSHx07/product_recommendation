@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout - SmartShop{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Checkout Form -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-credit-card me-2"></i>Checkout
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{% url 'checkout' %}">
+                    {% csrf_token %}
+                    
+                    <!-- Shipping Information -->
+                    <div class="mb-4">
+                        <h5><i class="fas fa-shipping-fast me-2"></i>Shipping Information</h5>
+                        <div class="mb-3">
+                            <label for="shipping_address" class="form-label">Shipping Address</label>
+                            <textarea class="form-control" id="shipping_address" name="shipping_address" 
+                                      rows="4" required placeholder="Enter your complete shipping address..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Information -->
+                    <div class="mb-4">
+                        <h5><i class="fas fa-credit-card me-2"></i>Payment Information</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="card_number" class="form-label">Card Number</label>
+                                <input type="text" class="form-control" id="card_number" 
+                                       placeholder="1234 5678 9012 3456" disabled>
+                                <small class="text-muted">Demo mode - payment processing disabled</small>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="expiry" class="form-label">Expiry Date</label>
+                                <input type="text" class="form-control" id="expiry" 
+                                       placeholder="MM/YY" disabled>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="cvv" class="form-label">CVV</label>
+                                <input type="text" class="form-control" id="cvv" 
+                                       placeholder="123" disabled>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="card_name" class="form-label">Cardholder Name</label>
+                            <input type="text" class="form-control" id="card_name" 
+                                   placeholder="John Doe" disabled>
+                        </div>
+                    </div>
+                    
+                    <!-- Terms and Conditions -->
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="terms" required>
+                            <label class="form-check-label" for="terms">
+                                I agree to the <a href="#" class="text-decoration-none">Terms and Conditions</a> 
+                                and <a href="#" class="text-decoration-none">Privacy Policy</a>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success btn-lg w-100">
+                        <i class="fas fa-lock me-2"></i>Place Order
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Order Summary -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-receipt me-2"></i>Order Summary</h5>
+            </div>
+            <div class="card-body">
+                {% for item in cart_items %}
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex align-items-center">
+                        {% if item.product.image %}
+                        <img src="{{ item.product.image.url }}" class="rounded me-3" 
+                             style="width: 50px; height: 50px; object-fit: cover;" alt="{{ item.product.name }}">
+                        {% else %}
+                        <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" 
+                             style="width: 50px; height: 50px;">
+                            <i class="fas fa-image text-muted"></i>
+                        </div>
+                        {% endif %}
+                        <div>
+                            <h6 class="mb-0">{{ item.product.name }}</h6>
+                            <small class="text-muted">Qty: {{ item.quantity }}</small>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <div class="fw-bold">${{ item.total_price }}</div>
+                        <small class="text-muted">${{ item.product.price }} each</small>
+                    </div>
+                </div>
+                {% endfor %}
+                
+                <hr>
+                
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Subtotal:</span>
+                    <span>${{ cart.total_price }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Shipping:</span>
+                    <span class="text-success">Free</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Tax:</span>
+                    <span>$0.00</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-3">
+                    <strong>Total:</strong>
+                    <strong class="text-primary fs-5">${{ cart.total_price }}</strong>
+                </div>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Demo Mode:</strong> This is a demonstration. No actual payment will be processed.
+                </div>
+            </div>
+        </div>
+        
+        <!-- Security Info -->
+        <div class="card mt-3">
+            <div class="card-body">
+                <h6><i class="fas fa-shield-alt me-2"></i>Secure Checkout</h6>
+                <ul class="list-unstyled small text-muted">
+                    <li><i class="fas fa-check text-success me-2"></i>SSL Encrypted</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Secure Payment</li>
+                    <li><i class="fas fa-check text-success me-2"></i>Privacy Protected</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 
